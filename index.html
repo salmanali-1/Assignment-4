@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Bite Restaurant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Fraunces:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --green:#10382b; --gold:#f2b632; --red:#b83a26; --ink:#1d2722; --muted:#5d6b63; --line:#dde3dc; --bg:#f4f6f2; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family:"DM Sans", system-ui, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
+  header { background:radial-gradient(circle at 80% 0%, #1f604a, var(--green) 65%); color:#fff; text-align:center; padding:3rem 1rem 4.5rem; }
+  h1,h2,legend { font-family:"Fraunces", Georgia, serif; }
+  header h1 { margin:0; font-size:clamp(2rem,6vw,3.2rem); color:var(--gold); }
+  header p { margin:.4rem 0 0; opacity:.9; }
+  main { max-width:880px; margin:-2.5rem auto 0; padding:0 1rem 2rem; }
+  section { background:#fff; border-radius:16px; padding:clamp(1.1rem,4vw,2rem); margin-bottom:1.5rem; box-shadow:0 10px 30px rgba(16,56,43,.1); }
+  h2 { margin:0 0 1.2rem; font-size:1.5rem; color:var(--green); }
+  #customerForm { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:0 1rem; }
+  #customerForm .error, #customerForm button { grid-column:1/-1; }
+  #customerForm button { justify-self:start; }
+  label.field { display:block; margin-bottom:.5rem; font-weight:700; font-size:.92rem; }
+  input[type=text],input[type=tel],input[type=number],select { display:block; width:100%; margin-top:.35rem; padding:.75rem .85rem; font:inherit; background:#fff; border:1.5px solid var(--line); border-radius:10px; }
+  input:focus,select:focus { outline:3px solid rgba(242,182,50,.45); border-color:var(--gold); }
+  fieldset { border:0; padding:0; margin:0 0 1.4rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.7rem; }
+  legend { font-size:1.15rem; font-weight:700; margin-bottom:.6rem; }
+  .option { display:grid; grid-template-columns:auto 1fr; column-gap:.6rem; align-items:center; padding:.75rem .9rem; border:1.5px solid var(--line); border-radius:12px; cursor:pointer; }
+  .option input { grid-row:span 2; accent-color:var(--green); width:1.05rem; height:1.05rem; }
+  .option b { font-weight:700; }
+  .option small { color:var(--muted); }
+  .option:hover { border-color:var(--green); }
+  .option:has(input:checked) { border-color:var(--green); background:#eaf3ed; box-shadow:inset 0 0 0 1px var(--green); }
+  #quantity { max-width:160px; }
+  .bar { position:sticky; bottom:0; display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; justify-content:space-between; background:var(--green); color:#fff; border-radius:14px; padding:1rem 1.2rem; margin-top:1rem; }
+  .subtotal { margin:0; font-size:1.35rem; font-weight:700; }
+  .subtotal span { color:var(--gold); }
+  .actions { display:flex; gap:.6rem; }
+  button { font:inherit; font-weight:700; padding:.75rem 1.4rem; border:2px solid var(--red); border-radius:999px; background:var(--red); color:#fff; cursor:pointer; }
+  button:hover { filter:brightness(1.1); }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  button.plain { background:#fff; border-color:var(--green); color:var(--green); }
+  button:disabled { opacity:.5; cursor:default; }
+  .error { color:var(--red); min-height:1.4em; margin:.4rem 0; font-weight:700; }
+  .success { color:#17663f; font-weight:700; text-align:center; }
+  [hidden] { display:none !important; }
+  dialog { width:min(660px,94vw); border:0; border-top:8px solid var(--gold); border-radius:16px; padding:1.5rem; box-shadow:0 25px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background:rgba(8,30,22,.7); backdrop-filter:blur(3px); }
+  #summary p { margin:.2rem 0; }
+  .scroll { overflow-x:auto; margin-top:1rem; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th,td { padding:.55rem .5rem; border-bottom:1px solid var(--line); text-align:left; }
+  th { background:var(--green); color:#fff; }
+  td:last-child,th:last-child { text-align:right; }
+  tfoot td { font-weight:700; }
+  tfoot tr:last-child td { font-size:1.15rem; color:var(--red); border-bottom:0; }
+  .modal-actions { display:flex; gap:.7rem; justify-content:flex-end; flex-wrap:wrap; }
+  footer { text-align:center; color:var(--muted); padding:0 1rem 2rem; font-size:.9rem; }
+  main { max-width:1100px; }
+  .steps { display:flex; justify-content:center; gap:.5rem; flex-wrap:wrap; list-style:none; padding:.6rem; margin:0 0 1.2rem; background:#fff; border-radius:999px; box-shadow:0 10px 30px rgba(16,56,43,.12); }
+  .steps li { padding:.4rem 1rem; border-radius:999px; color:var(--muted); font-weight:700; }
+  .steps li.active { background:var(--green); color:var(--gold); }
+  .offers { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:1.2rem; }
+  .offers span { border:1px dashed var(--gold); border-radius:999px; padding:.35rem .9rem; font-size:.88rem; }
+  #menuForm { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:1.5rem; align-items:start; }
+  legend span { display:inline-grid; place-items:center; width:2.3rem; height:2.3rem; margin-right:.6rem; background:#fdf1d3; border-radius:50%; }
+  .option { transition:transform .15s, box-shadow .15s; }
+  .option:hover { transform:translateY(-2px); }
+  .qty { display:flex; gap:.5rem; align-items:center; margin-top:.35rem; }
+  .qty input[type=number] { margin:0; text-align:center; max-width:90px; }
+  .qty button { width:2.8rem; padding:.6rem 0; }
+  aside { position:sticky; top:1rem; background:var(--green); color:#fff; border-radius:16px; padding:1.2rem; }
+  aside h3 { margin:0 0 .6rem; color:var(--gold); font-family:"Fraunces",Georgia,serif; }
+  #liveList { list-style:none; margin:0; padding:0; }
+  #liveList li, .line { display:flex; justify-content:space-between; gap:.5rem; padding:.3rem 0; border-bottom:1px dashed rgba(255,255,255,.2); }
+  .subtotal { margin-top:.8rem; }
+  meter { width:100%; height:.9rem; }
+  #hint { font-size:.88rem; min-height:2.6em; }
+  .actions button { flex:1; }
+  .error { color:var(--red); }
+  aside .error { color:#ffc4b8; }
+  @media (max-width:800px) { #menuForm { grid-template-columns:1fr; } aside { position:static; } }
+</style>
+</head>
+<body>
+<header><h1>Quick Bite Restaurant</h1><p>Freshly made meals, built your way</p><div class="offers" id="offers"></div></header>
+<main>
+  <ol class="steps"><li class="active">1. Your details</li><li>2. Build your meal</li><li>3. Review order</li></ol>
+  <!-- Part A: customer information -->
+  <section>
+    <h2>Your details</h2>
+    <form id="customerForm" novalidate>
+      <label class="field">Customer Name <input type="text" id="name"></label>
+      <label class="field">Contact Number <input type="tel" id="contact" placeholder="0300-1234567"></label>
+      <label class="field">Order Type
+        <select id="orderType">
+          <option value="">Select order type</option>
+          <option>Dine-in</option>
+          <option>Takeaway</option>
+          <option>Home Delivery</option>
+        </select>
+      </label>
+      <p class="error" id="formError" role="alert"></p>
+      <button type="submit">Start Order</button>
+    </form>
+  </section>
+
+  <!-- Part B: menu selection -->
+  <section id="menuSection" hidden>
+    <h2>Build your meal</h2>
+    <form id="menuForm" novalidate>
+      <div>
+      <div id="menu"></div>
+      <label class="field" for="quantity">Number of Meals (1 to 10)</label>
+      <div class="qty">
+        <button type="button" class="plain" data-step="-1" aria-label="Fewer meals">−</button>
+        <input type="number" id="quantity" min="1" max="10" value="1">
+        <button type="button" class="plain" data-step="1" aria-label="More meals">+</button>
+      </div>
+      </div>
+      <aside>
+        <h3>Your order</h3>
+        <ul id="liveList"></ul>
+        <p class="subtotal" aria-live="polite">Live Subtotal: Rs. <span id="subtotal">0</span></p>
+        <div class="line"><span>Discount</span><span id="liveDiscount"></span></div>
+        <div class="line"><span>Delivery</span><span id="liveDelivery"></span></div>
+        <div class="line"><b>Estimated total</b><b id="liveTotal"></b></div>
+        <p id="hint"></p>
+        <meter id="progress" min="0" aria-label="Progress to best discount"></meter>
+        <p class="error" id="menuError" role="alert"></p>
+        <div class="actions">
+          <button type="reset" class="plain">Reset</button>
+          <button type="submit">Place Order</button>
+        </div>
+      </aside>
+    </form>
+  </section>
+</main>
+<footer>Quick Bite Restaurant. All prices are in PKR.</footer>
+
+<!-- Part D: order review modal -->
+<dialog id="modal">
+  <h2>Order Summary</h2>
+  <div id="summary"></div>
+  <p class="success" id="confirmation" role="status"></p>
+  <div class="modal-actions">
+    <button type="button" class="plain" id="modifyBtn">Modify Order</button>
+    <button type="button" id="confirmBtn">Confirm Order</button>
+  </div>
+</dialog>
+
+<script>
+// ---------- Data: menu and billing rules ----------
+const MENU = {
+  Burger:   { Zinger: 450, Beef: 550, Chicken: 350, None: 0 },
+  Pizza:    { Small: 600, Medium: 950, Large: 1400, None: 0 },
+  Fries:    { Regular: 150, Loaded: 350, Cheese: 300, None: 0 },
+  Beverage: { Pepsi: 100, Juice: 200, Shake: 300, None: 0 },
+  Dessert:  { "Ice Cream": 250, Brownie: 300, Cake: 350, None: 0 },
+  Sauce:    { Garlic: 50, Mayo: 40, BBQ: 60, None: 0 }
+};
+
+// Checked from the highest limit down. Change rules here.
+const DISCOUNTS = [
+  { min: 4000, rate: 0.15 },
+  { min: 2000, rate: 0.10 }
+];
+const DELIVERY_CHARGE = 200;
+
+const ICONS = { Burger: "🍔", Pizza: "🍕", Fries: "🍟", Beverage: "🥤", Dessert: "🍨", Sauce: "🥫" };
+
+const $ = id => document.getElementById(id);
+const rs = amount => "Rs. " + amount.toLocaleString();
+
+function setStep(number) {
+  document.querySelectorAll(".steps li").forEach((li, i) => li.classList.toggle("active", i === number - 1));
+}
+
+// ---------- Build radio buttons from the MENU object ----------
+function buildMenu() {
+  for (const [category, items] of Object.entries(MENU)) {
+    let html = `<legend><span aria-hidden="true">${ICONS[category]}</span>${category}</legend>`;
+    for (const [item, price] of Object.entries(items)) {
+      const checked = item === "None" ? "checked" : "";
+      html += `<label class="option"><input type="radio" name="${category}" value="${item}" ${checked}><b>${item}</b><small>Rs. ${price.toLocaleString()}</small></label>`;
+    }
+    $("menu").insertAdjacentHTML("beforeend", `<fieldset>${html}</fieldset>`);
+  }
+}
+
+// ---------- Validation ----------
+function validateCustomer() {
+  const name = $("name").value.trim();
+  const contact = $("contact").value.trim();
+  let message = "";
+
+  if (!/^[A-Za-z][A-Za-z .'-]{2,}$/.test(name)) {
+    message = "Enter your name (at least 3 letters).";
+  } else if (!/^(\+92|0)3\d{2}-?\d{7}$/.test(contact)) {
+    message = "Enter a mobile number such as 0300-1234567.";
+  } else if ($("orderType").value === "") {
+    message = "Select an order type.";
+  }
+
+  $("formError").textContent = message;
+  return message === "";
+}
+
+function getQuantity() {
+  const q = Number($("quantity").value);
+  return Number.isInteger(q) && q >= 1 && q <= 10 ? q : 0; // 0 means invalid
+}
+
+// ---------- Calculation ----------
+function getSelectedItems() {
+  const selected = [];
+  for (const category in MENU) {
+    const item = document.querySelector(`input[name="${category}"]:checked`).value;
+    if (item !== "None") {
+      selected.push({ category, item, price: MENU[category][item] });
+    }
+  }
+  return selected;
+}
+
+function calculateBill() {
+  const items = getSelectedItems();
+  const quantity = getQuantity();
+
+  let mealPrice = 0;
+  for (const entry of items) mealPrice += entry.price;
+
+  const subtotal = mealPrice * quantity;
+  const rule = DISCOUNTS.find(d => subtotal >= d.min);
+  const rate = rule ? rule.rate : 0;
+  const discount = subtotal * rate;
+  const delivery = $("orderType").value === "Home Delivery" ? DELIVERY_CHARGE : 0;
+
+  return { items, quantity, subtotal, rate, discount, delivery,
+           total: subtotal - discount + delivery };
+}
+
+function updateSubtotal() {
+  const bill = calculateBill();
+  $("subtotal").textContent = bill.subtotal.toLocaleString();
+  $("liveList").innerHTML = bill.items.map(e =>
+    `<li><span>${ICONS[e.category]} ${e.item} × ${bill.quantity}</span><span>${(e.price * bill.quantity).toLocaleString()}</span></li>`
+  ).join("") || "<li>No items selected yet</li>";
+  $("liveDiscount").textContent = "−" + rs(bill.discount);
+  $("liveDelivery").textContent = rs(bill.delivery);
+  $("liveTotal").textContent = rs(bill.items.length ? bill.total : 0);
+
+  // next discount level, worked out from the DISCOUNTS rules
+  const next = [...DISCOUNTS].reverse().find(d => bill.subtotal < d.min);
+  $("hint").textContent = next
+    ? `Add ${rs(next.min - bill.subtotal)} more to get ${Math.round(next.rate * 100)}% off.`
+    : "You have unlocked our best discount!";
+  $("progress").max = DISCOUNTS[0].min;
+  $("progress").value = bill.subtotal;
+  $("menuError").textContent = getQuantity() ? "" : "Number of meals must be a whole number from 1 to 10.";
+}
+
+// ---------- Modal ----------
+function addText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text; // textContent keeps user input safe
+  parent.appendChild(element);
+  return element;
+}
+
+function showSummary(bill) {
+  const box = $("summary");
+  box.innerHTML = "";
+  addText(box, "p", `Customer: ${$("name").value.trim()}`);
+  addText(box, "p", `Contact: ${$("contact").value.trim()}`);
+  addText(box, "p", `Order Type: ${$("orderType").value} | Meals: ${bill.quantity}`);
+
+  const wrap = addText(box, "div", "");
+  wrap.className = "scroll";
+  const table = addText(wrap, "table", "");
+
+  const head = table.createTHead().insertRow();
+  ["#", "Category", "Selected Item", "Unit Price", "Total Price"]
+    .forEach(title => addText(head, "th", title));
+
+  const body = table.createTBody();
+  bill.items.forEach((entry, i) => {
+    const row = body.insertRow();
+    [i + 1, entry.category, entry.item,
+     entry.price.toLocaleString(),
+     (entry.price * bill.quantity).toLocaleString()]
+      .forEach(value => addText(row, "td", value));
+  });
+
+  const foot = table.createTFoot();
+  const totals = [
+    ["Subtotal", bill.subtotal.toLocaleString()],
+    [`Discount (${Math.round(bill.rate * 100)}%)`, "−" + bill.discount.toLocaleString()],
+    ["Delivery Charges", bill.delivery.toLocaleString()],
+    ["Final Payable Amount", "Rs. " + bill.total.toLocaleString()]
+  ];
+  for (const [label, value] of totals) {
+    const row = foot.insertRow();
+    addText(row, "td", label).colSpan = 4;
+    addText(row, "td", value);
+  }
+
+  $("confirmation").textContent = "";
+  $("confirmBtn").disabled = false;
+  setStep(3);
+  $("modal").showModal();
+}
+
+// ---------- Events ----------
+$("customerForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (validateCustomer()) {
+    $("menuSection").hidden = false;
+    setStep(2);
+    updateSubtotal();
+    $("menuSection").scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+$("menuForm").addEventListener("input", updateSubtotal);
+
+$("menuForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!validateCustomer()) {
+    $("menuError").textContent = "Please correct your details above.";
+  } else if (!getQuantity()) {
+    $("menuError").textContent = "Number of meals must be a whole number from 1 to 10.";
+  } else if (getSelectedItems().length === 0) {
+    $("menuError").textContent = "Select at least one item before placing the order.";
+  } else {
+    $("menuError").textContent = "";
+    showSummary(calculateBill());
+  }
+});
+
+// "reset" fires before the fields clear, so update on the next tick
+$("menuForm").addEventListener("reset", () => setTimeout(updateSubtotal));
+
+$("modifyBtn").addEventListener("click", () => $("modal").close());
+
+$("confirmBtn").addEventListener("click", () => {
+  $("confirmation").textContent = "Your order has been confirmed. Thank you!";
+  $("confirmBtn").disabled = true;
+});
+
+$("modal").addEventListener("close", () => setStep(2));
+$("orderType").addEventListener("change", updateSubtotal);
+
+document.querySelectorAll("[data-step]").forEach(button => {
+  button.addEventListener("click", () => {
+    const next = Number($("quantity").value) + Number(button.dataset.step);
+    $("quantity").value = Math.min(10, Math.max(1, next));
+    updateSubtotal();
+  });
+});
+
+$("offers").innerHTML = [...DISCOUNTS].reverse()
+  .map(d => `<span>${Math.round(d.rate * 100)}% off from ${rs(d.min)}</span>`).join("")
+  + `<span>Home delivery ${rs(DELIVERY_CHARGE)}</span>`;
+
+buildMenu();
+updateSubtotal();
+</script>
+</body>
+</html>
